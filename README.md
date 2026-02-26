@@ -1,56 +1,77 @@
-# Welcome to your Expo app 👋
+# Expo + Tauri Desktop App
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A desktop application built with [Expo](https://expo.dev) (React Native for web, iOS, Android) and [Tauri](https://tauri.app/) for building a native desktop app.
 
-## Get started
-
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Quick Start
 
 ```bash
-npm run reset-project
+# Install dependencies
+npm install
+
+# Run as desktop app (starts Expo web + Tauri)
+npm run tauri dev
+
+# Build for production
+npm run tauri build
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+## Project Structure
 
-### Other setup steps
+- `src/` - Expo app (web, iOS, Android) with [Expo Router](https://docs.expo.dev/router/) file-based routing
+- `src-tauri/` - Tauri backend (Rust)
+- `dist/` - Expo web build output (used as Tauri frontend)
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## How It Works
 
-## Learn more
+Tauri uses the Expo web build as its frontend. This is configured in `src-tauri/tauri.conf.json`:
 
-To learn more about developing your project with Expo, look at the following resources:
+```jsonc
+"build": {
+  "beforeDevCommand": "pnpm start --web",
+  "beforeBuildCommand": "npx expo export -p web",
+  "devUrl": "http://localhost:8081",
+  "frontendDist": "../dist"
+}
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+- **Development**: `npm run tauri dev` automatically starts the Expo web server and loads it in the Tauri window
+- **Production**: The build runs `npx expo export -p web` to generate static files in `dist/`
 
-## Join the community
+## Web Output Configuration
 
-Join our community of developers creating universal apps.
+Configure in `app.json`:
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+```json
+{
+  "expo": {
+    "web": {
+      "output": "server", // "single", "server", or "static"
+      "bundler": "metro"
+    }
+  }
+}
+```
+
+| Output   | Expo Router | API Routes | Use Case |
+| -------- | ----------- | ---------- | -------- |
+| `single` | Yes         | No         | Simple SPA (default) |
+| `server` | Yes         | Yes        | API routes + custom server |
+| `static` | Yes         | No         | Static hosting |
+
+See [Publishing Websites](https://docs.expo.dev/guides/publishing-websites/) for more.
+
+## Commands
+
+| Command | Description |
+| ------- |-------------|
+| `npx expo start` | Run Expo in web/mobile dev mode |
+| `npm run tauri dev` | Run desktop app in development |
+| `npm run tauri build` | Build production desktop app |
+| `npm run reset-project` | Reset to fresh project state |
+
+## Learn More
+
+- [Expo Docs](https://docs.expo.dev/) - Fundamentals and guides
+- [Learn Expo Tutorial](https://docs.expo.dev/tutorial/introduction/)
+- [Tauri Docs](https://tauri.app/v1/guides/)
+- [Expo Router](https://docs.expo.dev/router/introduction/)
